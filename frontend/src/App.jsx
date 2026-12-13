@@ -3,6 +3,10 @@ import { fetchHealth, fetchPresets, predictEvHealth } from "./api/client";
 import Header from "./components/Header";
 import PresetBar from "./components/PresetBar";
 import InputPanel from "./components/InputPanel";
+import SohGauge from "./components/SohGauge";
+import BuyerVerdictCard from "./components/BuyerVerdictCard";
+import RangeComparisonBar from "./components/RangeComparisonBar";
+import DegradationDrivers from "./components/DegradationDrivers";
 
 const DEFAULT_FORM = {
   vehicle_age_years: 3.0,
@@ -106,20 +110,30 @@ export default function App() {
             />
           </div>
 
-          <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Live Prediction Payload (Phase 4 Visuals Pending)
-            </h2>
+          <section
+            aria-label="Inspection Results"
+            className={`lg:col-span-7 space-y-4 transition-opacity duration-200 ${loading ? "opacity-60" : "opacity-100"}`}
+          >
             {prediction ? (
-              <pre className="text-xs font-mono text-emerald-300 bg-slate-950 p-4 rounded-lg overflow-x-auto">
-                {JSON.stringify(prediction, null, 2)}
-              </pre>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <SohGauge sohPct={prediction.predicted_soh_pct} />
+                  <BuyerVerdictCard verdict={prediction.verdict} />
+                </div>
+                <RangeComparisonBar
+                  ratedRangeKm={form.factory_rated_range_km}
+                  degradedRatedRangeKm={prediction.degraded_rated_range_km}
+                  realWorldRangeKm={prediction.predicted_real_world_range_km}
+                  totalRangeLossPct={prediction.total_range_loss_pct}
+                />
+                <DegradationDrivers drivers={prediction.degradation_drivers} />
+              </>
             ) : (
-              <p className="text-sm text-slate-400">
-                {loading ? "Running inference..." : "Submit inputs or select a preset to run inference."}
-              </p>
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-400">
+                {loading ? "Analyzing battery health & range..." : "Select a preset or submit inputs to view inspection results."}
+              </div>
             )}
-          </div>
+          </section>
         </main>
       </div>
     </div>
