@@ -5,17 +5,19 @@
 **Built for:** Doomsnight 2026 · GDG on Campus, NSEC · Tier 2 Problem Statement #04
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-F7931E?logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5%2B-F7931E?logo=scikitlearn&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)
 
 ---
 
 ## Table of Contents
 
 - [Overview & Problem Statement](#overview--problem-statement)
+- [Quick Start](#quick-start)
 - [Key Features & Buyer Benefits](#key-features--buyer-benefits)
 - [Screenshots Gallery](#screenshots-gallery)
 - [Tech Stack & Why It Was Chosen](#tech-stack--why-it-was-chosen)
@@ -23,7 +25,12 @@
 - [ML Model Architecture & Evaluation Metrics](#ml-model-architecture--evaluation-metrics)
 - [Installation & Usage](#installation--usage)
 - [API Reference](#api-reference)
+- [Testing](#testing)
+- [Limitations](#limitations)
+- [Future Work](#future-work)
+- [Team & Credits](#team--credits)
 - [Hackathon Submission Links](#hackathon-submission-links)
+- [License](#license)
 
 ---
 
@@ -38,6 +45,23 @@ Battery degradation depends on age, charge cycles, chemistry (**LFP** vs. **NMC*
 1. **Battery State of Health (SoH %)** — remaining usable capacity.
 2. **Real-world single-charge range (km)** — adjusted for driving style and AC load.
 3. **Degradation drivers + buyer verdict** — what hurt the battery and whether to buy, negotiate, or walk away.
+
+Inference runs as a **two-stage cascade**: Model A predicts SoH, then that prediction becomes an input to Model B, which converts state of health into a realistic single-charge range.
+
+---
+
+## Quick Start
+
+Five commands from a fresh clone to a running dashboard (requires Python 3.10+ and Node 18+):
+
+```bash
+git clone https://github.com/arupbarik/EVitals.git && cd EVitals
+python3 -m venv .venv && source .venv/bin/activate && pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --port 8000 &
+cd frontend && npm install && cp .env.example .env && npm run dev
+```
+
+Swagger UI is at <http://localhost:8000/docs>; open the dashboard at <http://localhost:5173>. See [Installation & Usage](#installation--usage) for the non-background, step-by-step version.
 
 ---
 
@@ -59,19 +83,19 @@ Battery degradation depends on age, charge cycles, chemistry (**LFP** vs. **NMC*
 
 ### 1. Well-Maintained City LFP — Healthy Buy
 
-![EVitals dashboard showing a Well-Maintained City LFP preset with 96.6% State of Health, Healthy Buy verdict, and low-impact drivers](./frontend/img/Screenshot%20From%202026-12-13%2010-02-23.png)
+![EVitals dashboard showing a Well-Maintained City LFP preset with 96.6% State of Health, Healthy Buy verdict, and low-impact drivers](./frontend/img/city-lfp.png)
 
 *Low-mileage city commuter with LFP chemistry: 96.6% SoH, 389 km predicted real-world range, 7.4% total range loss, and an emerald "Healthy Buy" verdict.*
 
 ### 2. Highway Fleet NMC — Fair, Negotiate Price
 
-![EVitals dashboard showing a Highway Fleet NMC preset with 83.1% State of Health, Fair — Negotiate Price verdict, and high-impact charge cycle drivers](./frontend/img/Screenshot%20From%202026-12-13%2010-02-55.png)
+![EVitals dashboard showing a Highway Fleet NMC preset with 83.1% State of Health, Fair — Negotiate Price verdict, and high-impact charge cycle drivers](./frontend/img/highway-nmc.png)
 
 *High-mileage fleet car with NMC chemistry: 83.1% SoH, 346 km predicted real-world range, 33.5% total range loss, and an amber "Fair — Negotiate Price" verdict.*
 
 ### 3. Hot-Climate Heavy Fast-Charged SUV — High Degradation Risk
 
-![EVitals dashboard showing a Hot-Climate Heavy Fast-Charged SUV preset with 73.1% State of Health, High Degradation Risk verdict, and high-impact heat and DC fast-charging drivers](./frontend/img/Screenshot%20From%202026-12-13%2010-03-07.png)
+![EVitals dashboard showing a Hot-Climate Heavy Fast-Charged SUV preset with 73.1% State of Health, High Degradation Risk verdict, and high-impact heat and DC fast-charging drivers](./frontend/img/hot-suv.png)
 
 *Large SUV in a hot climate with heavy DC fast charging: 73.1% SoH, 345 km predicted real-world range, 31.1% total range loss, and a rose "High Degradation Risk" verdict.*
 
@@ -94,6 +118,8 @@ Battery degradation depends on age, charge cycles, chemistry (**LFP** vs. **NMC*
 ```text
 EVitals/
 ├── README.md                          # This document
+├── LICENSE                            # MIT License
+├── pytest.ini                         # Test discovery + import path for the root suite
 ├── .gitignore                         # Ignores .venv, node_modules, caches, dist, .env
 ├── ml/
 │   ├── data/
@@ -110,7 +136,9 @@ EVitals/
 │   │   ├── schemas.py                 # Pydantic v2 request/response contracts
 │   │   ├── predictor.py               # Artifact loading, 2-stage inference, drivers, verdicts
 │   │   └── presets.py                 # 3 demo vehicle profiles
-│   └── requirements.txt               # fastapi, uvicorn, pydantic, numpy, pandas, scikit-learn, joblib
+│   ├── tests/
+│   │   └── test_api.py                # End-to-end API tests (TestClient + lifespan)
+│   └── requirements.txt               # fastapi, uvicorn, pydantic, numpy, pandas, scikit-learn, joblib, pytest, httpx
 └── frontend/
     ├── index.html
     ├── package.json
@@ -144,6 +172,9 @@ EVitals/
 | `backend/app/schemas.py` | `PredictionRequest`, `PredictionResponse`, `Verdict`, `DegradationDriver`, `PresetItem`, `PresetsResponse`, `HealthResponse` with strict bounds. |
 | `backend/app/predictor.py` | Resolves artifacts dynamically, auto-trains if missing or unreadable, runs the cascade in stored feature order, clamps/rounds outputs, ranks drivers, and assigns verdicts. |
 | `backend/app/presets.py` | The three demo profiles: `city_lfp`, `highway_nmc`, `hot_fastcharge_suv`. |
+| `backend/tests/test_api.py` | Health, presets, boundary, preset-verdict, malformed-JSON, and non-finite-input coverage through FastAPI's `TestClient`. |
+| `pytest.ini` | Sets `testpaths = backend/tests` and `pythonpath = .` so plain `pytest` runs from the repo root. |
+| `LICENSE` | MIT license (Copyright 2026 Arup Barik). |
 | `frontend/src/App.jsx` | Dashboard state owner: initial load, preset selection, form submission, loading/error states, and 2-column layout. |
 | `frontend/src/api/client.js` | `fetch` wrappers for `/health`, `/presets`, `/predict` with readable error handling. |
 | `frontend/src/components/Header.jsx` | Title, subtitle, and live API status pill. |
@@ -182,6 +213,14 @@ The synthetic generator models degradation as the sum of:
 - **Real-world range losses** — applied to usable range via city/mixed/highway efficiency, AC load, and high ambient temperature.
 
 At inference the backend clamps SoH to `[55.0, 99.8]`, clamps real-world range to `[60.0, rated_range_km]`, and rounds outputs to one decimal place.
+
+### Buyer Verdict Thresholds
+
+| Predicted SoH | Verdict label | Severity | Buyer guidance |
+| :--- | :--- | :--- | :--- |
+| `>= 88.0%` | **Healthy Buy** | `healthy` | Battery is in strong condition; proceed with normal used-EV checks. |
+| `80.0% – 87.9%` | **Fair — Negotiate Price** | `warning` | Moderate degradation; use the estimated range loss to negotiate. |
+| `< 80.0%` | **High Degradation Risk** | `danger` | Significant capacity loss; budget for repair or walk away. |
 
 ---
 
@@ -348,9 +387,62 @@ curl -X POST http://localhost:8000/predict \
 
 ---
 
+## Testing
+
+The backend suite uses FastAPI's `TestClient`, which runs the real lifespan (model loading) and exercises the live routes without a network server.
+
+```bash
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+pytest
+```
+
+Coverage includes `/health`, `/presets`, prediction at the input boundaries, all three preset verdicts, out-of-bounds and invalid-enum rejection, non-finite JSON numbers, and malformed JSON. The frontend is verified with a production build:
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+## Limitations
+
+- **Synthetic training data.** The models learn from a physics-grounded synthetic dataset, not fleet telematics; predictions are directional, not a certified inspection.
+- **No VIN or live BMS access.** Inputs are manual listing values, so accuracy depends on the seller's honesty and the buyer's estimates.
+- **Averages, not outliers.** Ambient temperature and driving style are treated as representative averages, so extreme use cases can fall outside the model's experience.
+- **Not financial advice.** Use the verdict and range-loss estimate as negotiation support alongside a professional battery inspection.
+- **No persistence.** By design the app stores nothing, so there is no saved history, accounts, or multi-vehicle comparison.
+
+---
+
+## Future Work
+
+- Train on real telematics or OBD-II / BMS data and publish per-chemistry validation.
+- Add prediction intervals so buyers see a confidence range, not a single number.
+- Model additional chemistries (LTO, sodium-ion) and pack-level repair economics.
+- Add a shareable, signed report link and PDF export for in-person negotiations.
+- Deploy a public demo with rate limiting and request logging.
+
+---
+
+## Team & Credits
+
+- **Arup Barik** — ML, backend, and frontend — [github.com/arupbarik](https://github.com/arupbarik)
+- Built for **Doomsnight 2026 · GDG on Campus, NSEC · Tier 2 Problem Statement #04**.
+- Thanks to the open-source Python, FastAPI, React, Vite, and Tailwind communities.
+
+---
+
 ## Hackathon Submission Links
 
-- **Demo Video:** _TBD — 2–3 minute walkthrough (problem → Swagger → React dashboard across all 3 presets + manual sliders)._
-- **Presentation Deck:** _TBD — Doomsnight official template covering problem, architecture, ML metrics, and live UI._
+- **Demo Video:** [Pending Upload — Dec 18]
+- **Presentation Deck:** [Pending Upload — Dec 18]
 
 > Prepared for **Doomsnight 2026 · GDG on Campus, NSEC · Tier 2 Problem Statement #04**. Submission deadline: **18 December 2026, 7:00 PM IST**.
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE). Copyright © 2026 Arup Barik.

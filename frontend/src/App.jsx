@@ -77,6 +77,14 @@ export default function App() {
     runPrediction(preset.request);
   };
 
+  const handleRetry = () => {
+    if (presets.length > 0) {
+      runPrediction(form);
+    } else {
+      loadInitial();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -94,7 +102,7 @@ export default function App() {
             <span>{error}</span>
             <button
               type="button"
-              onClick={loadInitial}
+              onClick={handleRetry}
               className="px-3 py-1 rounded-md bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-medium shrink-0"
             >
               Retry

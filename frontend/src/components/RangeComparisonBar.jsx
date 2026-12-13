@@ -31,11 +31,12 @@ export default function RangeComparisonBar({
   totalRangeLossPct,
 }) {
   const loss = toNumber(totalRangeLossPct);
-  const lossLabel = loss > 0 ? `-${loss.toFixed(1)}%` : "0.0%";
+  const roundedLoss = Math.round(loss * 10) / 10;
+  const lossLabel = roundedLoss > 0 ? `-${roundedLoss.toFixed(1)}%` : "0.0%";
   const lossBadge =
-    loss >= 30
+    roundedLoss >= 30
       ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-      : loss >= 15
+      : roundedLoss >= 15
         ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
         : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
 
