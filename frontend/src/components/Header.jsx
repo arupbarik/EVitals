@@ -1,20 +1,25 @@
 export default function Header({ health }) {
+  const checking = health === null;
   const online = health?.status === "ok" && health?.models_loaded;
   const degraded = health?.status === "ok" && !health?.models_loaded;
 
-  const badgeClass = online
-    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-    : degraded
-      ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-      : "bg-rose-500/10 text-rose-400 border-rose-500/30";
+  const badgeClass = checking
+    ? "bg-slate-500/10 text-slate-400 border-slate-700"
+    : online
+      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+      : degraded
+        ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+        : "bg-rose-500/10 text-rose-400 border-rose-500/30";
 
-  const dotClass = online
-    ? "bg-emerald-400"
-    : degraded
-      ? "bg-amber-400"
-      : "bg-rose-400";
+  const dotClass = checking
+    ? "bg-slate-400 animate-pulse"
+    : online
+      ? "bg-emerald-400"
+      : degraded
+        ? "bg-amber-400"
+        : "bg-rose-400";
 
-  const label = online ? "API Online" : degraded ? "Models Unloaded" : "API Offline";
+  const label = checking ? "Checking API..." : online ? "API Online" : degraded ? "Models Unloaded" : "API Offline";
 
   return (
     <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">

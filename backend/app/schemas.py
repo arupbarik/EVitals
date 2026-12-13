@@ -1,9 +1,11 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PredictionRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     vehicle_age_years: float = Field(ge=0.5, le=10.0)
     odometer_km: float = Field(ge=1000, le=200000)
     charge_cycles: float = Field(ge=10, le=2000)

@@ -5,3 +5,7 @@ dist
 .env
 docs/
 AGENTS.md
+*.log
+*.pid
+.DS_Store
+Thumbs.db

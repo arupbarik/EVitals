@@ -94,15 +94,7 @@ Battery degradation depends on age, charge cycles, chemistry (**LFP** vs. **NMC*
 ```text
 EVitals/
 ├── README.md                          # This document
-├── AGENTS.md                          # Engineering guardrails for contributors/agents
 ├── .gitignore                         # Ignores .venv, node_modules, caches, dist, .env
-├── docs/
-│   ├── PRD.md                         # Product scope and MVP requirements
-│   ├── architecture.md                # System design, data flow, folder layout
-│   ├── api_architecture.md            # REST contracts, bounds, verdict/driver rules
-│   ├── design.md                      # UI/UX layout, theme, component specs
-│   ├── implementation_plan.md         # Phase-by-phase execution roadmap
-│   └── rules.md                       # Tech-stack and workflow constraints
 ├── ml/
 │   ├── data/
 │   │   └── synthetic_ev_data.csv      # 5,000-row physics-grounded dataset
@@ -150,7 +142,7 @@ EVitals/
 | `ml/artifacts/range_model.joblib` | Bundled Model B: `{"model", "features", "importances"}`. |
 | `backend/app/main.py` | FastAPI instance, CORS, startup lifespan, and `/health`, `/presets`, `/predict`. |
 | `backend/app/schemas.py` | `PredictionRequest`, `PredictionResponse`, `Verdict`, `DegradationDriver`, `PresetItem`, `PresetsResponse`, `HealthResponse` with strict bounds. |
-| `backend/app/predictor.py` | Resolves artifacts dynamically, auto-trains if missing, runs the cascade in stored feature order, clamps/rounds outputs, ranks drivers, and assigns verdicts. |
+| `backend/app/predictor.py` | Resolves artifacts dynamically, auto-trains if missing or unreadable, runs the cascade in stored feature order, clamps/rounds outputs, ranks drivers, and assigns verdicts. |
 | `backend/app/presets.py` | The three demo profiles: `city_lfp`, `highway_nmc`, `hot_fastcharge_suv`. |
 | `frontend/src/App.jsx` | Dashboard state owner: initial load, preset selection, form submission, loading/error states, and 2-column layout. |
 | `frontend/src/api/client.js` | `fetch` wrappers for `/health`, `/presets`, `/predict` with readable error handling. |
@@ -195,6 +187,8 @@ At inference the backend clamps SoH to `[55.0, 99.8]`, clamps real-world range t
 
 ## Installation & Usage
 
+**Prerequisites:** Python 3.10+ and Node.js 18+ (Node 20 LTS recommended) with npm.
+
 ### 1. Clone the repository
 
 ```bash
@@ -218,7 +212,7 @@ uvicorn backend.app.main:app --reload --port 8000
 - Swagger UI: <http://localhost:8000/docs>
 - ReDoc: <http://localhost:8000/redoc>
 
-**Artifact fallback:** if either `.joblib` file is missing at startup, `EVPredictor` automatically runs `ml/generate_and_train.py` before loading. The committed artifacts are ~17 MB each, so a normal clone starts immediately.
+**Artifact fallback:** if either `.joblib` file is missing or unreadable (for example, trained with an incompatible scikit-learn version), `EVPredictor` automatically runs `ml/generate_and_train.py` and reloads. The committed artifacts are ~17 MB each, so a normal clone starts immediately.
 
 ### 3. Frontend setup (port 5173)
 

@@ -19,7 +19,7 @@ async function request(path, options = {}) {
     return await res.json();
   } catch (err) {
     if (err instanceof TypeError) {
-      throw new Error("Cannot reach backend API. Ensure FastAPI is running on port 8000.");
+      throw new Error(`Cannot reach backend API at ${BASE_URL}. Ensure FastAPI is running.`);
     }
     throw err;
   }

@@ -26,6 +26,7 @@ export default function App() {
   const [activePresetId, setActivePresetId] = useState(null);
   const [form, setForm] = useState(DEFAULT_FORM);
   const [prediction, setPrediction] = useState(null);
+  const [lastRequest, setLastRequest] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -35,6 +36,7 @@ export default function App() {
     try {
       const result = await predictEvHealth(payload);
       setPrediction(result);
+      setLastRequest(payload);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -88,7 +90,7 @@ export default function App() {
         />
 
         {error && (
-          <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
+          <div role="alert" className="flex items-center justify-between gap-4 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
             <span>{error}</span>
             <button
               type="button"
@@ -121,7 +123,7 @@ export default function App() {
                   <BuyerVerdictCard verdict={prediction.verdict} />
                 </div>
                 <RangeComparisonBar
-                  ratedRangeKm={form.factory_rated_range_km}
+                  ratedRangeKm={lastRequest?.factory_rated_range_km ?? form.factory_rated_range_km}
                   degradedRatedRangeKm={prediction.degraded_rated_range_km}
                   realWorldRangeKm={prediction.predicted_real_world_range_km}
                   totalRangeLossPct={prediction.total_range_loss_pct}

@@ -1,4 +1,5 @@
 import logging
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -28,19 +29,36 @@ class EVPredictor:
         self.range_bundle = None
         try:
             self._ensure_artifacts()
-            self.soh_bundle = joblib.load(ARTIFACT_DIR / "soh_model.joblib")
-            self.range_bundle = joblib.load(ARTIFACT_DIR / "range_model.joblib")
             self.models_loaded = True
         except Exception:
             logger.exception("Failed to load ML artifacts from %s", ARTIFACT_DIR)
 
     @staticmethod
-    def _ensure_artifacts():
-        # First run on a fresh clone: train the artifacts instead of failing.
+    def _train():
+        logger.warning("ML artifacts missing or unreadable; training them now with %s", TRAIN_SCRIPT)
+        subprocess.run([sys.executable, str(TRAIN_SCRIPT)], check=True)
+
+    def _load_bundles(self):
+        self.soh_bundle = joblib.load(ARTIFACT_DIR / "soh_model.joblib")
+        self.range_bundle = joblib.load(ARTIFACT_DIR / "range_model.joblib")
+
+    def _ensure_artifacts(self):
+        # First run on a fresh clone (or a version mismatch) rebuilds instead of failing.
         required = [ARTIFACT_DIR / "soh_model.joblib", ARTIFACT_DIR / "range_model.joblib"]
         if any(not path.exists() for path in required):
-            logger.warning("ML artifacts missing; training them now with %s", TRAIN_SCRIPT)
-            subprocess.run([sys.executable, str(TRAIN_SCRIPT)], check=True)
+            self._train()
+        try:
+            self._load_bundles()
+        except Exception:
+            logger.warning("ML artifacts could not be loaded; retraining", exc_info=True)
+            self._train()
+            self._load_bundles()
+
+    @staticmethod
+    def _clamp_finite(value, low, high):
+        if math.isnan(value):
+            value = low
+        return round(min(max(value, low), high), 1)
 
     @staticmethod
     def _predict(bundle, row):
@@ -53,13 +71,13 @@ class EVPredictor:
         row["battery_chemistry"] = CHEMISTRY[request.battery_chemistry]
         row["driving_style"] = DRIVING_STYLE[request.driving_style]
 
-        soh = round(min(max(self._predict(self.soh_bundle, row), 55.0), 99.8), 1)
+        soh = self._clamp_finite(self._predict(self.soh_bundle, row), 55.0, 99.8)
         row["soh_pct"] = soh
 
         rated = request.factory_rated_range_km
-        real_range = round(min(max(self._predict(self.range_bundle, row), 60.0), rated), 1)
+        real_range = self._clamp_finite(self._predict(self.range_bundle, row), 60.0, rated)
         degraded = round(rated * soh / 100, 1)
-        loss = round(min(max((rated - real_range) / rated * 100, 0.0), 90.0), 1)
+        loss = self._clamp_finite((rated - real_range) / rated * 100, 0.0, 90.0)
 
         return PredictionResponse(
             predicted_soh_pct=soh,

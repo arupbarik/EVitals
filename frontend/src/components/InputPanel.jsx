@@ -1,17 +1,18 @@
 function SliderField({ label, value, min, max, step, unit, onChange, action }) {
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
         <span className="text-slate-300 font-medium">{label}</span>
         <div className="flex items-center gap-2">
           {action}
-          <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-400 font-mono">
+          <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-400 font-mono whitespace-nowrap">
             {value} {unit}
           </span>
         </div>
       </div>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}
@@ -32,6 +33,7 @@ function SegmentedToggle({ label, options, value, onChange }) {
           <button
             key={opt.value}
             type="button"
+            aria-pressed={value === opt.value}
             onClick={() => onChange(opt.value)}
             className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
               value === opt.value
@@ -58,7 +60,7 @@ export default function InputPanel({ form, onChange, onSubmit, loading }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit();
+        if (!loading) onSubmit();
       }}
       className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-6"
     >
@@ -108,8 +110,11 @@ export default function InputPanel({ form, onChange, onSubmit, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-semibold text-sm transition-colors"
+        className="w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2"
       >
+        {loading && (
+          <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-slate-950/30 border-t-slate-950 animate-spin" />
+        )}
         {loading ? "Analyzing Battery..." : "Estimate Battery Health & Range"}
       </button>
     </form>

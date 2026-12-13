@@ -1,11 +1,18 @@
+function toNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function RangeRow({ label, km, maxKm, barClass, valueClass }) {
-  const pct = maxKm > 0 ? Math.min(100, Math.max(4, (km / maxKm) * 100)) : 0;
+  const value = Math.max(0, toNumber(km));
+  const max = Math.max(0, toNumber(maxKm));
+  const pct = max > 0 ? Math.min(100, Math.max(4, (value / max) * 100)) : 0;
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="text-slate-300 font-medium">{label}</span>
-        <span className={`font-mono font-semibold ${valueClass}`}>{Math.round(km)} km</span>
+        <span className={`font-mono font-semibold ${valueClass}`}>{Math.round(value)} km</span>
       </div>
       <div className="h-3 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
         <div
@@ -23,7 +30,8 @@ export default function RangeComparisonBar({
   realWorldRangeKm,
   totalRangeLossPct,
 }) {
-  const loss = Number(totalRangeLossPct || 0);
+  const loss = toNumber(totalRangeLossPct);
+  const lossLabel = loss > 0 ? `-${loss.toFixed(1)}%` : "0.0%";
   const lossBadge =
     loss >= 30
       ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
@@ -38,7 +46,7 @@ export default function RangeComparisonBar({
           Single-Charge Range Comparison
         </h2>
         <span className={`px-2.5 py-0.5 rounded-full border text-xs font-mono font-medium ${lossBadge}`}>
-          Total Range Loss: -{loss.toFixed(1)}%
+          Total Range Loss: {lossLabel}
         </span>
       </div>
 

@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .predictor import EVPredictor
 from .presets import PRESETS
@@ -29,6 +31,20 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+def validation_error_handler(_request: Request, exc: RequestValidationError):
+    # Drop `input`: it can contain NaN/Infinity, which is not JSON-serializable.
+    detail = [
+        {
+            "loc": list(error.get("loc", [])),
+            "msg": error.get("msg", "Invalid input"),
+            "type": error.get("type", "value_error"),
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
 
 
 @app.get("/health", response_model=HealthResponse)

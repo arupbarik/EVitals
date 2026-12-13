@@ -22,7 +22,6 @@ const STYLES = {
 export default function BuyerVerdictCard({ verdict }) {
   if (!verdict) return null;
   const style = STYLES[verdict.severity] || STYLES.warning;
-  const title = verdict.label || verdict.status;
 
   return (
     <div className={`border rounded-xl p-5 flex flex-col justify-between gap-4 ${style.card}`}>
@@ -32,10 +31,10 @@ export default function BuyerVerdictCard({ verdict }) {
             Buyer Verdict
           </h2>
           <span className={`mt-2 inline-flex items-center px-3 py-1 rounded-full border text-sm font-semibold ${style.badge}`}>
-            {title}
+            {verdict.label}
           </span>
         </div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className={`w-7 h-7 shrink-0 ${style.icon}`}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true" className={`w-7 h-7 shrink-0 ${style.icon}`}>
           <path strokeLinecap="round" strokeLinejoin="round" d={style.path} />
         </svg>
       </div>

@@ -10,6 +10,7 @@ export default function PresetBar({ presets, activePresetId, onSelectPreset, dis
             key={preset.id}
             type="button"
             disabled={disabled}
+            aria-pressed={active}
             onClick={() => onSelectPreset(preset)}
             className={`text-left p-4 rounded-xl border transition-colors ${
               active
