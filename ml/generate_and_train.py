@@ -78,7 +78,9 @@ def train(df, target, features):
     X_train, X_test, y_train, y_test = train_test_split(
         X, df[target], test_size=0.2, random_state=SEED
     )
-    model = RandomForestRegressor(n_estimators=200, random_state=SEED, n_jobs=-1)
+    model = RandomForestRegressor(
+        n_estimators=75, max_depth=11, random_state=SEED, n_jobs=-1
+    )
     model.fit(X_train, y_train)
     pred = model.predict(X_test)
 
@@ -120,6 +122,10 @@ def main():
 
     joblib.dump(train(df, "soh_pct", soh_features), ARTIFACT_DIR / "soh_model.joblib")
     joblib.dump(train(df, "real_world_range_km", range_features), ARTIFACT_DIR / "range_model.joblib")
+    for path in ARTIFACT_DIR.glob("*.joblib"):
+        # Keep artifacts under GitHub's hard 100 MB file limit.
+        assert path.stat().st_size < 95 * 1024 * 1024, f"{path.name} too large for GitHub"
+        print(f"{path.name}: {path.stat().st_size / 1024 / 1024:.2f} MB")
     print(f"Saved artifacts to {ARTIFACT_DIR}")
 
 

@@ -1,4 +1,6 @@
 import logging
+import subprocess
+import sys
 from pathlib import Path
 
 import joblib
@@ -14,6 +16,7 @@ from .schemas import (
 logger = logging.getLogger(__name__)
 
 ARTIFACT_DIR = Path(__file__).resolve().parents[2] / "ml" / "artifacts"
+TRAIN_SCRIPT = Path(__file__).resolve().parents[2] / "ml" / "generate_and_train.py"
 CHEMISTRY = {"LFP": 0, "NMC": 1}
 DRIVING_STYLE = {"city": 0, "mixed": 1, "highway": 2}
 
@@ -24,11 +27,20 @@ class EVPredictor:
         self.soh_bundle = None
         self.range_bundle = None
         try:
+            self._ensure_artifacts()
             self.soh_bundle = joblib.load(ARTIFACT_DIR / "soh_model.joblib")
             self.range_bundle = joblib.load(ARTIFACT_DIR / "range_model.joblib")
             self.models_loaded = True
         except Exception:
             logger.exception("Failed to load ML artifacts from %s", ARTIFACT_DIR)
+
+    @staticmethod
+    def _ensure_artifacts():
+        # First run on a fresh clone: train the artifacts instead of failing.
+        required = [ARTIFACT_DIR / "soh_model.joblib", ARTIFACT_DIR / "range_model.joblib"]
+        if any(not path.exists() for path in required):
+            logger.warning("ML artifacts missing; training them now with %s", TRAIN_SCRIPT)
+            subprocess.run([sys.executable, str(TRAIN_SCRIPT)], check=True)
 
     @staticmethod
     def _predict(bundle, row):
