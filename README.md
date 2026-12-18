@@ -434,12 +434,7 @@ npm run build
 
 ---
 
-## Hackathon Submission Links
-
-- **Demo Video:** [Pending Upload — Dec 18]
-- **Presentation Deck:** [Pending Upload — Dec 18]
-
-> Prepared for **Doomsnight 2026 · GDG on Campus, NSEC · Tier 2 Problem Statement #04**. Submission deadline: **18 December 2026, 7:00 PM IST**.
+> Prepared for **Doomsnight 2026 · GDG on Campus, NSEC · Tier 2 Problem Statement #04**.
 
 ---
 
